@@ -1,0 +1,82 @@
+// Pins for Ultrasonic Sensor
+const int trigPin = 9;
+const int echoPin = 10;
+
+// Motor pins
+const int motorLeftForward = 2;
+const int motorLeftBackward = 3;
+const int motorRightForward = 4;
+const int motorRightBackward = 5;
+
+long duration;
+int distance;
+
+void setup() {
+  // Initialize Serial Monitor
+  Serial.begin(9600);
+  
+  // Set pins for ultrasonic
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  
+  // Set motor pins
+  pinMode(motorLeftForward, OUTPUT);
+  pinMode(motorLeftBackward, OUTPUT);
+  pinMode(motorRightForward, OUTPUT);
+  pinMode(motorRightBackward, OUTPUT);
+}
+
+void loop() {
+  // Get distance from ultrasonic sensor
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+  
+  duration = pulseIn(echoPin, HIGH);
+  distance = duration * 0.034 / 2; // Convert to cm
+  Serial.print("Distance: ");
+  Serial.println(distance);
+  
+  if (distance > 20) {
+    // Move forward
+    forward();
+  } else {
+    // Obstacle detected, avoid it
+    stopMotors();
+    delay(500);
+    backward();
+    delay(500);
+    turnRight();
+    delay(500);
+  }
+}
+
+void forward() {
+  digitalWrite(motorLeftForward, HIGH);
+  digitalWrite(motorLeftBackward, LOW);
+  digitalWrite(motorRightForward, HIGH);
+  digitalWrite(motorRightBackward, LOW);
+}
+
+void backward() {
+  digitalWrite(motorLeftForward, LOW);
+  digitalWrite(motorLeftBackward, HIGH);
+  digitalWrite(motorRightForward, LOW);
+  digitalWrite(motorRightBackward, HIGH);
+}
+
+void turnRight() {
+  digitalWrite(motorLeftForward, HIGH);
+  digitalWrite(motorLeftBackward, LOW);
+  digitalWrite(motorRightForward, LOW);
+  digitalWrite(motorRightBackward, HIGH);
+}
+
+void stopMotors() {
+  digitalWrite(motorLeftForward, LOW);
+  digitalWrite(motorLeftBackward, LOW);
+  digitalWrite(motorRightForward, LOW);
+  digitalWrite(motorRightBackward, LOW);
+}
